@@ -1,6 +1,5 @@
 JAVAC = javac
 JAVA = java
-ZIP = zip
 
 SERVER_SRC = BattleServer
 CLIENT_SRC = BattleClient
@@ -11,9 +10,6 @@ CLIENT_BUILD = $(BUILD_DIR)/client
 
 PORT ?= 5000
 HOST ?= localhost
-
-PDF ?= Especificacao_Tecnica_PokeArena_Flavio_Oliveira.pdf
-ZIP_NAME ?= flavio-oliveira-silva-junior.zip
 
 .PHONY: all server client run-server run-client clean zip check-pdf
 
@@ -38,10 +34,3 @@ clean:
 	rm -f $(SERVER_SRC)/*.class
 	rm -f $(CLIENT_SRC)/*.class
 	rm -f $(ZIP_NAME)
-
-check-pdf:
-	@test -f "$(PDF)" || (echo "ERRO: PDF não encontrado: $(PDF)" && exit 1)
-
-zip: clean check-pdf
-	$(ZIP) -r $(ZIP_NAME) BattleServer BattleClient README.md Makefile $(PDF)
-	@echo "Arquivo gerado: $(ZIP_NAME)"

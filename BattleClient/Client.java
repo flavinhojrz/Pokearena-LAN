@@ -141,7 +141,7 @@ public class Client {
         String creatures = message.replaceFirst("CREATURES\\s*", "");
 
         System.out.println();
-        System.out.println("===== MONSTROS DISPONÍVEIS =====");
+        System.out.println("===== Pokémons DISPONÍVEIS =====");
 
         if (!creatures.isBlank()) {
             String[] names = creatures.split("\\s+");
@@ -152,7 +152,7 @@ public class Client {
         }
 
         System.out.println("===============================");
-        System.out.println("Escolha com: CHOOSE nome_do_monstro");
+        System.out.println("Escolha com: CHOOSE nome_do_pokémon");
         System.out.println();
     }
 

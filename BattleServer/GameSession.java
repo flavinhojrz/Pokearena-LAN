@@ -6,8 +6,8 @@ public class GameSession {
     private String player1Name;
     private String player2Name;
 
-    private Monster player1Monster;
-    private Monster player2Monster;
+    private Pokemon player1Pokemon;
+    private Pokemon player2Pokemon;
 
     private int currentTurn;
 
@@ -83,13 +83,13 @@ public class GameSession {
         sendAvailableCreatures();
     }
 
-    private void handleChoose(ClientHandler sender, String monsterName) {
+    private void handleChoose(ClientHandler sender, String pokemonName) {
         if (!bothPlayersLogged()) {
             sender.sendMessage("ERROR login_required");
             return;
         }
 
-        if (monsterName.isBlank()) {
+        if (pokemonName.isBlank()) {
             sender.sendMessage("ERROR missing_creature_name");
             return;
         }
@@ -99,9 +99,9 @@ public class GameSession {
             return;
         }
 
-        Monster selectedMonster = MonsterFactory.createMonsterByName(monsterName);
+        Pokemon selectedPokemon = PokemonFactory.createPokemonByName(pokemonName);
 
-        if (selectedMonster == null) {
+        if (selectedPokemon == null) {
             sender.sendMessage("ERROR invalid_creature");
             return;
         }
@@ -110,12 +110,12 @@ public class GameSession {
 
         switch (playerNumber) {
             case 1 -> {
-                player1Monster = selectedMonster;
-                sender.sendMessage("OK chosen " + selectedMonster.getName());
+                player1Pokemon = selectedPokemon;
+                sender.sendMessage("OK chosen " + selectedPokemon.getName());
             }
             case 2 -> {
-                player2Monster = selectedMonster;
-                sender.sendMessage("OK chosen " + selectedMonster.getName());
+                player2Pokemon = selectedPokemon;
+                sender.sendMessage("OK chosen " + selectedPokemon.getName());
             }
             default -> {
                 sender.sendMessage("ERROR player_not_in_session");
@@ -123,7 +123,7 @@ public class GameSession {
             }
         }
 
-        if (player1Monster != null && player2Monster != null) {
+        if (player1Pokemon != null && player2Pokemon != null) {
             startBattle();
         }
     }
@@ -151,8 +151,8 @@ public class GameSession {
             return;
         }
 
-        Monster attacker = getMonsterByPlayerNumber(playerNumber);
-        Monster defender = getOpponentMonsterByPlayerNumber(playerNumber);
+        Pokemon attacker = getPokemonByPlayerNumber(playerNumber);
+        Pokemon defender = getOpponentPokemonByPlayerNumber(playerNumber);
 
         String attackerName = getNameByPlayerNumber(playerNumber);
 
@@ -205,7 +205,7 @@ public class GameSession {
     }
 
     private void sendAvailableCreatures() {
-        String message = MonsterFactory.getAvailableMonstersProtocolMessage();
+        String message = PokemonFactory.getAvailablePokemonsProtocolMessage();
 
         player1.sendMessage(message);
         player2.sendMessage(message);
@@ -214,7 +214,7 @@ public class GameSession {
     private void startBattle() {
         battleStarted = true;
 
-        if (player1Monster.getSpeed() >= player2Monster.getSpeed()) {
+        if (player1Pokemon.getSpeed() >= player2Pokemon.getSpeed()) {
             currentTurn = 1;
         } else {
             currentTurn = 2;
@@ -222,24 +222,24 @@ public class GameSession {
 
         broadcast("BATTLE_START "
                 + "p1=" + player1Name
-                + " creature1=" + player1Monster.getName()
-                + " hp1=" + player1Monster.getCurrentHp()
+                + " creature1=" + player1Pokemon.getName()
+                + " hp1=" + player1Pokemon.getCurrentHp()
                 + " p2=" + player2Name
-                + " creature2=" + player2Monster.getName()
-                + " hp2=" + player2Monster.getCurrentHp()
+                + " creature2=" + player2Pokemon.getName()
+                + " hp2=" + player2Pokemon.getCurrentHp()
                 + " turn=" + getNameByPlayerNumber(currentTurn));
 
         broadcast(buildStateMessage());
 
-        sendAttacksToPlayer(player1, player1Monster);
-        sendAttacksToPlayer(player2, player2Monster);
+        sendAttacksToPlayer(player1, player1Pokemon);
+        sendAttacksToPlayer(player2, player2Pokemon);
     }
 
-    private void sendAttacksToPlayer(ClientHandler player, Monster monster) {
+    private void sendAttacksToPlayer(ClientHandler player, Pokemon Pokemon) {
         StringBuilder builder = new StringBuilder();
         builder.append("ATTACKS");
 
-        for (Attack move : monster.getAttacks()) {
+        for (Attack move : Pokemon.getAttacks()) {
             builder.append(" ")
                     .append(move.getName())
                     .append(":")
@@ -249,7 +249,7 @@ public class GameSession {
         player.sendMessage(builder.toString());
     }
 
-    private int calculateDamage(Monster attacker, Monster defender, Attack selectedAttack) {
+    private int calculateDamage(Pokemon attacker, Pokemon defender, Attack selectedAttack) {
         int baseDamage = selectedAttack.getDamage();
 
         int attackBonus = attacker.getAttack() / 10;
@@ -267,13 +267,13 @@ public class GameSession {
     private String buildStateMessage() {
         return "STATE "
                 + "p1=" + safeName(player1Name)
-                + " creature1=" + player1Monster.getName()
-                + " hp1=" + player1Monster.getCurrentHp()
-                + "/" + player1Monster.getMaxHp()
+                + " creature1=" + player1Pokemon.getName()
+                + " hp1=" + player1Pokemon.getCurrentHp()
+                + "/" + player1Pokemon.getMaxHp()
                 + " p2=" + safeName(player2Name)
-                + " creature2=" + player2Monster.getName()
-                + " hp2=" + player2Monster.getCurrentHp()
-                + "/" + player2Monster.getMaxHp()
+                + " creature2=" + player2Pokemon.getName()
+                + " hp2=" + player2Pokemon.getCurrentHp()
+                + "/" + player2Pokemon.getMaxHp()
                 + " turn=" + getNameByPlayerNumber(currentTurn);
     }
 
@@ -297,20 +297,20 @@ public class GameSession {
         return -1;
     }
 
-    private Monster getMonsterByPlayerNumber(int playerNumber) {
+    private Pokemon getPokemonByPlayerNumber(int playerNumber) {
         if (playerNumber == 1) {
-            return player1Monster;
+            return player1Pokemon;
         }
 
-        return player2Monster;
+        return player2Pokemon;
     }
 
-    private Monster getOpponentMonsterByPlayerNumber(int playerNumber) {
+    private Pokemon getOpponentPokemonByPlayerNumber(int playerNumber) {
         if (playerNumber == 1) {
-            return player2Monster;
+            return player2Pokemon;
         }
 
-        return player1Monster;
+        return player1Pokemon;
     }
 
     private String getNameByPlayerNumber(int playerNumber) {
